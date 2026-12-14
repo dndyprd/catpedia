@@ -1,0 +1,39 @@
+---
+import logo from '../assets/logoCatpedia.svg';
+---
+
+<header id="navbar"
+    class="sticky top-6 z-50 mx-auto flex max-w-5xl items-center justify-between rounded-full border border-slate-300 bg-slate-50 px-6 py-3">
+    <a href="/" class="flex items-center gap-3">
+        <img src={logo.src} alt="Logo CatPedia"
+            class="w-10 h-10">
+        <span class="text-2xl font-bold tracking-tight">
+            <span class="text-orange-600">Cat</span>Pedia
+        </span>
+    </a>
+
+    <nav class="flex items-center gap-4 text-base font-medium">
+        <a href="/"
+            class="rounded-full px-4 py-1.5 transition bg-slate-900 text-white">
+            Beranda
+        </a>
+        <a href="/#galeri"
+            class="rounded-full px-4 py-1.5 transition text-slate-600 hover:text-slate-950 active:scale-95">
+            Galeri
+        </a>
+        <a href="" class="ml-1 inline-flex items-center gap-1 rounded-full px-4 py-1.5 pr-6 font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-95">
+            <i class="bx bx-plus text-base"></i>Tambah
+        </a>
+    </nav>
+</header>
+
+<script>
+    const navbar = document.getElementById("navbar");
+
+    window.addEventListener('scroll', () => {
+        if(!navbar) return;
+
+        const scrolled = window.scrollY > 16;
+        navbar.classList.toggle('shadow-lg', scrolled);
+    }, {passive: true});
+</script>
