@@ -1,0 +1,217 @@
+---
+const cats = [
+  {
+    id: 1,
+    name: "Pussy",
+    breed: "Anggora",
+    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg"
+  },
+  {
+    id: 2,
+    name: "Missy",
+    breed: "Persia",
+    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp"
+  },
+  {
+    id: 3,
+    name: "Pupus",
+    breed: "Siberian",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10"
+  },
+  {
+    id: 4,
+    name: "Pussy",
+    breed: "Anggora",
+    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg"
+  },
+  {
+    id: 5,
+    name: "Missy",
+    breed: "Persia",
+    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp"
+  },
+  {
+    id: 6,
+    name: "Pupus",
+    breed: "Siberian",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10"
+  },
+  {
+    id: 7,
+    name: "Pussy",
+    breed: "Anggora",
+    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg"
+  },
+  {
+    id: 8,
+    name: "Missy",
+    breed: "Persia",
+    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp"
+  },
+  {
+    id: 9,
+    name: "Pupus",
+    breed: "Siberian",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10"
+  }
+];
+
+const breeds = ["anggora", "persia", "siberian"];
+---
+
+<section id="gallery" class="scroll-mt-24 px-6 py-12 sm:px-12 lg:px-24">
+  <h3 class="text-center text-4xl font-bold text-slate-950">
+    World <span class="text-orange-600">Cat</span> Collection
+  </h3>
+
+  <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+    <!-- Search -->
+    <input
+      type="text"
+      placeholder="Search cats by name..."
+      class="w-full max-w-md rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none"
+    />
+
+    <!-- Breed Category -->
+    <div class="relative inline-block text-left" data-dropdown>
+      <input type="hidden" name="breed" id="breed" value="all" />
+
+      <button
+        type="button"
+        data-trigger
+        aria-expanded="false"
+        class="inline-flex items-center justify-between gap-3 rounded-xl bg-orange-600 cursor-pointer px-5 py-2.5 text-base font-medium text-white transition hover:bg-orange-700 active:scale-95"
+      >
+        <span data-label class="capitalize">All</span>
+        <i data-chevron class="bx bx-chevron-down text-lg transition-transform duration-200"></i>
+      </button>
+
+      <!-- Dropdown List -->
+      <ul
+        data-menu
+        role="listbox"
+        class="invisible opacity-0 scale-95 origin-top-left space-y-1 text-base font-medium text-left absolute left-0 z-30 mt-2 min-w-44 rounded-2xl border border-slate-200 bg-white p-1 shadow-lg transition-all duration-150"
+      >
+        <li>
+          <button
+            data-value="all"
+            type="button"
+            class="cursor-pointer flex w-full items-center justify-between rounded-xl bg-orange-600 px-3.5 py-2 text-white transition hover:bg-slate-900 hover:text-white"
+          >
+            <span>All</span>
+            <i class="bx bx-check text-base opacity-100" data-check></i>
+          </button>
+        </li>
+
+        {breeds.map((breed) => (
+          <li>
+            <button
+              data-value={breed}
+              type="button"
+              class="cursor-pointer flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-slate-900 transition hover:bg-slate-900 hover:text-white"
+            >
+              <span class="capitalize">{breed}</span>
+              <i class="bx bx-check text-base opacity-0" data-check></i>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {cats.map((cat) => (
+      <div class="w-full rounded-xl border border-slate-100 bg-white p-2 shadow-sm">
+        <div class="aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
+          <img
+            src={cat.image}
+            alt={`${cat.name} - ${cat.breed}`}
+            class="h-full w-full object-cover object-center"
+          />
+        </div>
+        <div class="px-2 pt-2 pb-3">
+          <h5 class="text-lg font-semibold text-slate-900">{cat.name}</h5>
+          <p class="text-sm text-slate-500">{cat.breed}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>document.querySelectorAll<HTMLElement>("[data-dropdown]").forEach((dropdown) => {
+    const trigger = dropdown.querySelector<HTMLButtonElement>("[data-trigger]");
+    const menu = dropdown.querySelector<HTMLUListElement>("[data-menu]");
+    const label = dropdown.querySelector<HTMLElement>("[data-label]");
+    const chevron = dropdown.querySelector<HTMLElement>("[data-chevron]");
+    const hiddenInput = dropdown.querySelector<HTMLInputElement>('input[name="breed"]');
+    const options = dropdown.querySelectorAll<HTMLButtonElement>("[data-value]");
+
+    if (!trigger || !menu || !label || !hiddenInput) return;
+
+    let isOpen = false;
+
+    const setOpen = (open: boolean) => {
+      isOpen = open;
+      trigger.setAttribute("aria-expanded", String(open));
+      chevron?.classList.toggle("rotate-180", open);
+
+      menu.classList.toggle("invisible", !open);
+      menu.classList.toggle("opacity-0", !open);
+      menu.classList.toggle("opacity-100", open);
+      menu.classList.toggle("visible", open);
+      menu.classList.toggle("scale-95", !open);
+      menu.classList.toggle("scale-100", open);
+    };
+
+    const syncOptionStyles = (selectedOpt: HTMLButtonElement) => {
+      options.forEach((item) => {
+        const isSelected = item === selectedOpt;
+
+        item.classList.toggle("bg-orange-600", isSelected);
+        item.classList.toggle("text-white", isSelected);
+
+        item.classList.toggle("text-slate-900", !isSelected);
+        item.classList.toggle("hover:bg-slate-900", !isSelected);
+        item.classList.toggle("hover:text-white", !isSelected);
+
+        const check = item.querySelector("[data-check]");
+        check?.classList.toggle("opacity-100", isSelected);
+        check?.classList.toggle("opacity-0", !isSelected);
+      });
+    };
+
+    const initialSelected =
+      Array.from(options).find((opt) => opt.dataset.value === hiddenInput.value) || options[0];
+    if (initialSelected) {
+      syncOptionStyles(initialSelected);
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+
+    options.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        const val = opt.dataset.value || "all";
+        const text = opt.querySelector("span")?.textContent?.trim() || val;
+
+        hiddenInput.value = val;
+        label.textContent = text;
+
+        hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+        syncOptionStyles(opt);
+
+        setOpen(false);
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target as Node)) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+  });
+</script>
