@@ -1,0 +1,13 @@
+---
+import Navbar from "../layouts/Navbar.astro";
+import Layout from '../layouts/Layout.astro';
+import CatTable from "../components/CatTable.astro";
+---
+
+<Layout>
+	<Navbar />
+    <div class="mt-16 max-w-7xl w-full mx-auto">
+        <h3 class="text-4xl font-bold text-center mb-4">Admin <span class="text-orange-600">Cat</span>Pedia Dashboard </h3>
+        <CatTable />
+    </div>
+</Layout>

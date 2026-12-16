@@ -1,0 +1,371 @@
+---
+import { allCats } from "../lib/cats";
+---
+
+<div class="space-y-4">
+  <!-- Filter Status -->
+  <div class="flex flex-wrap items-center justify-center gap-3">
+    <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Filter cat status">
+      <button
+        type="button"
+        data-filter-btn="all"
+        class="cursor-pointer rounded-lg bg-orange-600 px-3.5 py-1.5 text-sm font-medium text-white transition"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        data-filter-btn="pending"
+        class="cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+      >
+        Pending
+      </button>
+      <button
+        type="button"
+        data-filter-btn="published"
+        class="cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+      >
+        Published
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabel Data -->
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full text-left text-sm text-slate-700">
+      <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-4 py-3 w-14">#</th>
+          <th class="px-4 py-3">Photo</th>
+          <th class="px-4 py-3">Name</th>
+          <th class="px-4 py-3">Breed</th>
+          <th class="px-4 py-3">Confidence</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3 text-right">Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="admin-cat-tbody" class="divide-y divide-slate-100">
+        {allCats.map((cat, index) => (
+          <tr
+            data-cat-row
+            data-id={cat.id}
+            data-published={String(cat.is_publish)}
+            class="transition hover:bg-slate-50/70"
+          >
+            <td data-row-number class="px-4 py-3 font-medium text-slate-500">
+              {index + 1}
+            </td>
+
+            <td class="px-4 py-3">
+              <img
+                src={cat.image}
+                alt={`${cat.name} - ${cat.breed}`}
+                class="h-12 w-16 rounded-lg object-cover bg-slate-100"
+              />
+            </td>
+
+            <td class="px-4 py-3 font-semibold text-slate-900">
+              {cat.name}
+            </td>
+
+            <td class="px-4 py-3 capitalize">
+              {cat.breed}
+            </td>
+
+            <td class="px-4 py-3">
+              {cat.confidence}%
+            </td>
+
+            <td class="px-4 py-3">
+              <span
+                data-status-badge
+                class={
+                  cat.is_publish
+                    ? "inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                    : "inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20"
+                }
+              >
+                {cat.is_publish ? "Published" : "Pending"}
+              </span>
+            </td>
+
+            <td class="px-4 py-3 text-right">
+              <form
+                method="POST"
+                action="/api/admin/cats/toggle-publish"
+                data-toggle-form
+                data-cat-id={cat.id}
+                class="inline"
+              >
+                <input type="hidden" name="id" value={cat.id} />
+                <input
+                  type="hidden"
+                  name="is_publish"
+                  value={cat.is_publish ? "false" : "true"}
+                  data-publish-input
+                />
+
+                {cat.is_publish ? (
+                  <button
+                    type="submit"
+                    title="Unpublish / Hide"
+                    aria-label="Unpublish cat"
+                    data-action-btn
+                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
+                  >
+                    <i data-action-icon class="bx bx-trash text-lg"></i>
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    title="Publish"
+                    aria-label="Publish cat"
+                    data-action-btn
+                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    <i data-action-icon class="bx bx-check text-xl"></i>
+                  </button>
+                )}
+              </form>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    id="admin-empty"
+    class="hidden rounded-2xl border border-slate-200 bg-white py-10 text-center text-sm text-slate-500"
+  >
+    No cat records match this filter.
+  </div>
+
+  <!-- Pagination UI (10 data / page) -->
+  <nav
+    id="admin-pagination"
+    aria-label="Admin table pagination"
+    class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3"
+  >
+    <p id="admin-pagination-info" class="text-sm text-slate-500"></p>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="admin-prev-btn"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <i class="bx bx-chevron-left text-lg"></i>
+        <span>Prev</span>
+      </button>
+
+      <div id="admin-pagination-numbers" class="flex items-center gap-1.5"></div>
+
+      <button
+        type="button"
+        id="admin-next-btn"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <span>Next</span>
+        <i class="bx bx-chevron-right text-lg"></i>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+  const PER_PAGE = 10;
+
+  const tbody = document.getElementById("admin-cat-tbody");
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-btn]"));
+  const emptyEl = document.getElementById("admin-empty");
+  const paginationNav = document.getElementById("admin-pagination");
+  const paginationInfo = document.getElementById("admin-pagination-info");
+  const paginationNumbers = document.getElementById("admin-pagination-numbers");
+  const prevBtn = document.getElementById("admin-prev-btn") as HTMLButtonElement | null;
+  const nextBtn = document.getElementById("admin-next-btn") as HTMLButtonElement | null;
+
+  let currentFilter: "all" | "pending" | "published" = "all";
+  let currentPage = 1;
+
+  const setButtonState = (
+    form: HTMLFormElement,
+    hiddenInput: HTMLInputElement,
+    isPublished: boolean
+  ) => {
+    const btn = form.querySelector<HTMLButtonElement>("[data-action-btn]");
+    const icon = form.querySelector<HTMLElement>("[data-action-icon]");
+    if (!btn || !icon) return;
+
+    if (isPublished) {
+      hiddenInput.value = "false";
+      btn.title = "Unpublish / Hide";
+      btn.setAttribute("aria-label", "Unpublish cat");
+      btn.className =
+        "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100";
+      icon.className = "bx bx-trash text-lg";
+    } else {
+      hiddenInput.value = "true";
+      btn.title = "Publish";
+      btn.setAttribute("aria-label", "Publish cat");
+      btn.className =
+        "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100";
+      icon.className = "bx bx-check text-xl";
+    }
+  };
+
+  const setBadgeState = (badge: HTMLElement, isPublished: boolean) => {
+    badge.textContent = isPublished ? "Published" : "Pending";
+    badge.className = isPublished
+      ? "inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+      : "inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20";
+  };
+
+  const applyRowPublishState = (row: HTMLTableRowElement, nextPublished: boolean, hideOnUnpublish = false) => {
+    const form = row.querySelector<HTMLFormElement>("[data-toggle-form]");
+    const hiddenInput = form?.querySelector<HTMLInputElement>("[data-publish-input]");
+    const badge = row.querySelector<HTMLElement>("[data-status-badge]");
+
+    row.dataset.published = String(nextPublished);
+    if (hideOnUnpublish && !nextPublished) {
+      row.dataset.hidden = "true";
+    } else if (nextPublished) {
+      row.dataset.hidden = "false";
+    }
+
+    if (badge) setBadgeState(badge, nextPublished);
+    if (form && hiddenInput) setButtonState(form, hiddenInput, nextPublished);
+  };
+
+  const getFilteredRows = (): HTMLTableRowElement[] => {
+    if (!tbody) return [];
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("[data-cat-row]")).filter(
+      (row) => row.dataset.hidden !== "true"
+    );
+
+    if (currentFilter === "pending") {
+      return rows.filter((row) => row.dataset.published !== "true");
+    }
+    if (currentFilter === "published") {
+      return rows.filter((row) => row.dataset.published === "true");
+    }
+    return rows;
+  };
+
+  const syncFilterUi = (filteredRows: HTMLTableRowElement[]) => {
+    filterBtns.forEach((btn) => {
+      const isActive = btn.dataset.filterBtn === currentFilter;
+      btn.className = isActive
+        ? "cursor-pointer rounded-lg bg-orange-600 px-3.5 py-1.5 text-sm font-medium text-white transition"
+        : "cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-950";
+    });
+  };
+
+  const renderPaginationButtons = (totalPages: number) => {
+    if (!paginationNumbers) return;
+    paginationNumbers.innerHTML = "";
+
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = String(i);
+      const isActive = i === currentPage;
+
+      btn.className = isActive
+        ? "h-9 w-9 cursor-pointer rounded-xl bg-orange-600 text-sm font-semibold text-white transition"
+        : "h-9 w-9 cursor-pointer rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950";
+
+      btn.addEventListener("click", () => {
+        currentPage = i;
+        updateTable();
+      });
+
+      paginationNumbers.appendChild(btn);
+    }
+  };
+
+  const updateTable = () => {
+    const allRows = Array.from(tbody?.querySelectorAll<HTMLTableRowElement>("[data-cat-row]") ?? []);
+    const filteredRows = getFilteredRows();
+    syncFilterUi(filteredRows);
+
+    const totalItems = filteredRows.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+
+    if (currentPage > totalPages) {
+      currentPage = totalPages;
+    }
+
+    const start = (currentPage - 1) * PER_PAGE;
+    const end = start + PER_PAGE;
+    const pageRows = filteredRows.slice(start, end);
+    const pageRowSet = new Set(pageRows);
+
+    allRows.forEach((row) => {
+      row.classList.toggle("hidden", !pageRowSet.has(row));
+    });
+
+    pageRows.forEach((row, idx) => {
+      const numCell = row.querySelector<HTMLElement>("[data-row-number]");
+      if (numCell) numCell.textContent = String(start + idx + 1);
+    });
+
+    emptyEl?.classList.toggle("hidden", totalItems > 0);
+    paginationNav?.classList.toggle("hidden", totalItems === 0);
+
+    if (paginationInfo) {
+      const from = totalItems === 0 ? 0 : start + 1;
+      const to = Math.min(end, totalItems);
+      paginationInfo.textContent = `Showing ${from}-${to} of ${totalItems} cats (Page ${currentPage} of ${totalPages})`;
+    }
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    renderPaginationButtons(totalPages);
+  };
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextFilter = btn.dataset.filterBtn;
+      if (nextFilter === "all" || nextFilter === "pending" || nextFilter === "published") {
+        currentFilter = nextFilter;
+        currentPage = 1;
+        updateTable();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLFormElement>("[data-toggle-form]").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const row = form.closest<HTMLTableRowElement>("[data-cat-row]");
+      const hiddenInput = form.querySelector<HTMLInputElement>("[data-publish-input]");
+      if (!row || !hiddenInput) return;
+
+      const targetPublish = hiddenInput.value === "true";
+      applyRowPublishState(row, targetPublish, !targetPublish);
+      updateTable();
+    });
+  });
+
+  prevBtn?.addEventListener("click", () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      updateTable();
+    }
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(getFilteredRows().length / PER_PAGE));
+    if (currentPage < totalPages) {
+      currentPage += 1;
+      updateTable();
+    }
+  });
+
+  updateTable();
+</script>

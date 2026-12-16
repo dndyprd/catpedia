@@ -1,0 +1,175 @@
+---
+import Layout from "../layouts/Layout.astro";
+import logo from '../assets/logoCatpedia.svg';
+
+interface Props {
+  redirectTo?: string;
+}
+
+const { redirectTo = "/admin" } = Astro.props;
+---
+
+<Layout>
+  <section class="min-h-screen flex items-center justify-center px-4 py-12 sm:px-6">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <!-- Header -->
+      <div class="mb-4 flex flex-col items-center text-center">
+        <img src={logo.src} alt="Logo CatPedia"
+            class="w-10 h-10">
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">
+          <span class="text-orange-600">Cat</span>Pedia
+        </h1>
+      </div>
+
+      <!-- Alert Error / Status -->
+      <div
+        id="login-alert"
+        role="alert"
+        class="hidden mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+      >
+        <span id="login-alert-text">Invalid email or password.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" method="POST" action="/api/auth/login" class="space-y-4">
+        <input type="hidden" name="redirect_to" value={redirectTo} />
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="mb-1.5 block text-sm font-medium text-slate-800">
+            Email
+          </label>
+          <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 transition focus-within:border-orange-500">
+            <i class="bx bx-user shrink-0 text-lg leading-none text-slate-400"></i>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="email@example.com"
+              class="w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="mb-1.5 block text-sm font-medium text-slate-800">
+            Password
+          </label>
+          <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 transition focus-within:border-orange-500">
+            <i class="bx bx-key shrink-0 text-lg leading-none text-slate-400"></i>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="••••••••"
+              class="w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
+            />
+            <button
+              type="button"
+              id="toggle-password-btn"
+              aria-label="Show or hide password"
+              class="flex shrink-0 cursor-pointer items-center justify-center text-slate-400 transition hover:text-slate-700"
+            >
+              <i id="toggle-password-icon" class="bx bx-show text-xl leading-none"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          id="login-submit-btn"
+          class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <i id="login-spinner" class="bx bx-loader-alt hidden animate-spin text-lg leading-none"></i>
+          <span id="login-btn-text">Sign In</span>
+        </button>
+      </form>
+
+      <!-- Back to CatPedia -->
+      <div class="mt-6 border-t border-slate-100 pt-4 text-center">
+        <a
+          href="/#home"
+          class="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-900"
+        >
+          <i class="bx bx-arrow-back text-sm leading-none"></i>
+          <span>Back to CatPedia</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById("login-form") as HTMLFormElement | null;
+  const passwordInput = document.getElementById("password") as HTMLInputElement | null;
+  const toggleBtn = document.getElementById("toggle-password-btn") as HTMLButtonElement | null;
+  const toggleIcon = document.getElementById("toggle-password-icon") as HTMLElement | null;
+  const alertBox = document.getElementById("login-alert") as HTMLElement | null;
+  const alertText = document.getElementById("login-alert-text") as HTMLElement | null;
+  const submitBtn = document.getElementById("login-submit-btn") as HTMLButtonElement | null;
+  const spinner = document.getElementById("login-spinner") as HTMLElement | null;
+  const btnText = document.getElementById("login-btn-text") as HTMLElement | null;
+
+  const showError = (message: string) => {
+    if (!alertBox || !alertText) return;
+    alertText.textContent = message;
+    alertBox.classList.remove("hidden");
+  };
+
+  const hideError = () => {
+    alertBox?.classList.add("hidden");
+  };
+
+  const setLoading = (loading: boolean) => {
+    if (submitBtn) submitBtn.disabled = loading;
+    spinner?.classList.toggle("hidden", !loading);
+    if (btnText) btnText.textContent = loading ? "Signing in..." : "Sign In";
+  };
+
+  toggleBtn?.addEventListener("click", () => {
+    if (!passwordInput || !toggleIcon) return;
+    const isPassword = passwordInput.type === "password";
+    passwordInput.type = isPassword ? "text" : "password";
+    toggleIcon.className = isPassword ? "bx bx-hide text-xl leading-none" : "bx bx-show text-xl leading-none";
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideError();
+    setLoading(true);
+
+    try {
+      const formData = new FormData(form);
+      const payload = {
+        email: String(formData.get("email") || "").trim(),
+        password: String(formData.get("password") || ""),
+        redirectTo: String(formData.get("redirect_to") || "/admin"),
+      };
+
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        showError(data?.error || "Invalid credentials. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      window.location.href = data?.redirectTo || payload.redirectTo;
+    } catch {
+      showError("Network error while signing in. Please try again.");
+      setLoading(false);
+    }
+  });
+</script>
