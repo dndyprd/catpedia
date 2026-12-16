@@ -113,161 +113,325 @@ const cats = [
 const breeds = ["anggora", "persia", "siberian"];
 ---
 
-<section id="gallery" class="scroll-mt-24 flex items-center justify-center">
-    <div class="mt-16 max-w-7xl">
-        <h3 class="text-center text-4xl font-bold text-slate-950">
-            World <span class="text-orange-600">Cat</span> Collection
-        </h3>
+<section id="gallery" class="scroll-mt-24 flex items-center justify-center px-6">
+  <div class="mt-16 w-full max-w-7xl">
+    <h3 class="text-center text-4xl font-bold text-slate-950">
+      World <span class="text-orange-600">Cat</span> Collection
+    </h3>
 
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
-            <!-- Search -->
-            <input
-            type="text"
-            placeholder="Search cats by name..."
-            class="w-full max-w-md rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none"
-            />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+      <!-- Search -->
+      <input
+        id="cat-search"
+        type="text"
+        placeholder="Search cats by name..."
+        class="w-full max-w-md rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none"
+      />
 
-            <!-- Breed Category -->
-            <div class="relative inline-block text-left" data-dropdown>
-            <input type="hidden" name="breed" id="breed" value="all" />
+      <!-- Breed Category -->
+      <div class="relative inline-block text-left" data-dropdown>
+        <input type="hidden" name="breed" id="breed" value="all" />
 
+        <button
+          type="button"
+          data-trigger
+          aria-expanded="false"
+          class="inline-flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-orange-600 px-5 py-2.5 text-base font-medium text-white transition hover:bg-orange-700 active:scale-95"
+        >
+          <span data-label class="capitalize">All</span>
+          <i data-chevron class="bx bx-chevron-down text-lg transition-transform duration-200"></i>
+        </button>
+
+        <!-- Dropdown List -->
+        <ul
+          data-menu
+          role="listbox"
+          class="invisible opacity-0 scale-95 origin-top-left space-y-1 text-base font-medium text-left absolute left-0 z-30 mt-2 min-w-44 rounded-2xl border border-slate-200 bg-white p-1 shadow-lg transition-all duration-150"
+        >
+          <li>
             <button
-                type="button"
-                data-trigger
-                aria-expanded="false"
-                class="inline-flex items-center justify-between gap-3 rounded-xl bg-orange-600 cursor-pointer px-5 py-2.5 text-base font-medium text-white transition hover:bg-orange-700 active:scale-95"
+              data-value="all"
+              type="button"
+              class="cursor-pointer flex w-full items-center justify-between rounded-xl bg-orange-600 px-3.5 py-2 text-white transition hover:bg-slate-900 hover:text-white"
             >
-                <span data-label class="capitalize">All</span>
-                <i data-chevron class="bx bx-chevron-down text-lg transition-transform duration-200"></i>
+              <span>All</span>
+              <i class="bx bx-check text-base opacity-100" data-check></i>
             </button>
+          </li>
 
-            <!-- Dropdown List -->
-            <ul
-                data-menu
-                role="listbox"
-                class="invisible opacity-0 scale-95 origin-top-left space-y-1 text-base font-medium text-left absolute left-0 z-30 mt-2 min-w-44 rounded-2xl border border-slate-200 bg-white p-1 shadow-lg transition-all duration-150"
-            >
-                <li>
-                <button
-                    data-value="all"
-                    type="button"
-                    class="cursor-pointer flex w-full items-center justify-between rounded-xl bg-orange-600 px-3.5 py-2 text-white transition hover:bg-slate-900 hover:text-white"
-                >
-                    <span>All</span>
-                    <i class="bx bx-check text-base opacity-100" data-check></i>
-                </button>
-                </li>
+          {breeds.map((breed) => (
+            <li>
+              <button
+                data-value={breed}
+                type="button"
+                class="cursor-pointer flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-slate-900 transition hover:bg-slate-900 hover:text-white"
+              >
+                <span class="capitalize">{breed}</span>
+                <i class="bx bx-check text-base opacity-0" data-check></i>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
 
-                {breeds.map((breed) => (
-                <li>
-                    <button
-                    data-value={breed}
-                    type="button"
-                    class="cursor-pointer flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-slate-900 transition hover:bg-slate-900 hover:text-white"
-                    >
-                    <span class="capitalize">{breed}</span>
-                    <i class="bx bx-check text-base opacity-0" data-check></i>
-                    </button>
-                </li>
-                ))}
-            </ul>
-            </div>
+    <!-- Cat Grid -->
+    <div id="cat-grid" class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cats.map((cat) => (
+        <div
+          data-cat-card
+          data-id={cat.id}
+          data-name={cat.name.toLowerCase()}
+          data-breed={cat.breed.toLowerCase()}
+          class="w-full rounded-xl border border-slate-100 bg-white p-2 shadow-sm"
+        >
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
+            <img
+              src={cat.image}
+              alt={`${cat.name} - ${cat.breed}`}
+              class="h-full w-full object-cover object-center"
+            />
+          </div>
+          <div class="px-2 pt-2 pb-3">
+            <h5 class="text-lg font-semibold text-slate-900">{cat.name}</h5>
+            <p class="text-sm text-slate-500">{cat.breed}</p>
+          </div>
         </div>
+      ))}
+    </div>
 
-        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {cats.map((cat) => (
-            <div class="w-full rounded-xl border border-slate-100 bg-white p-2 shadow-sm">
-                <div class="aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
-                <img
-                    src={cat.image}
-                    alt={`${cat.name} - ${cat.breed}`}
-                    class="h-full w-full object-cover object-center"
-                />
-                </div>
-                <div class="px-2 pt-2 pb-3">
-                <h5 class="text-lg font-semibold text-slate-900">{cat.name}</h5>
-                <p class="text-sm text-slate-500">{cat.breed}</p>
-                </div>
-            </div>
-            ))}
-        </div>
+    <!-- Empty State -->
+    <div id="cat-empty" class="hidden mt-8 rounded-2xl border border-slate-200 bg-white py-12 text-center">
+      <p class="text-base font-semibold text-slate-900">No cats found</p>
+      <p class="mt-1 text-sm text-slate-500">Try another name or switch the breed filter.</p>
+    </div>
+
+    <!-- Pagination UI -->
+    <nav
+      id="cat-pagination"
+      aria-label="Gallery pagination"
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6"
+    >
+      <p id="pagination-info" class="text-sm text-slate-500"></p>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="prev-page-btn"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <i class="bx bx-chevron-left text-lg"></i>
+          <span>Prev</span>
+        </button>
+
+        <div id="pagination-numbers" class="flex items-center gap-1.5"></div>
+
+        <button
+          type="button"
+          id="next-page-btn"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span>Next</span>
+          <i class="bx bx-chevron-right text-lg"></i>
+        </button>
+      </div>
+    </nav>
   </div>
 </section>
 
-<script>document.querySelectorAll<HTMLElement>("[data-dropdown]").forEach((dropdown) => {
-    const trigger = dropdown.querySelector<HTMLButtonElement>("[data-trigger]");
-    const menu = dropdown.querySelector<HTMLUListElement>("[data-menu]");
-    const label = dropdown.querySelector<HTMLElement>("[data-label]");
-    const chevron = dropdown.querySelector<HTMLElement>("[data-chevron]");
-    const hiddenInput = dropdown.querySelector<HTMLInputElement>('input[name="breed"]');
-    const options = dropdown.querySelectorAll<HTMLButtonElement>("[data-value]");
+<script define:vars={{ cats }}>
+    const PER_PAGE = 12;
 
-    if (!trigger || !menu || !label || !hiddenInput) return;
+    const searchInput = document.getElementById("cat-search");
+    const breedInput = document.getElementById("breed");
+    const cards = Array.from(document.querySelectorAll("[data-cat-card]"));
+    const emptyState = document.getElementById("cat-empty");
+    const paginationNav = document.getElementById("cat-pagination");
+    const paginationInfo = document.getElementById("pagination-info");
+    const paginationNumbers = document.getElementById("pagination-numbers");
+    const prevBtn = document.getElementById("prev-page-btn");
+    const nextBtn = document.getElementById("next-page-btn");
 
-    let isOpen = false;
+    let currentPage = 1;
 
-    const setOpen = (open: boolean) => {
-      isOpen = open;
-      trigger.setAttribute("aria-expanded", String(open));
-      chevron?.classList.toggle("rotate-180", open);
+    // Dropdown logic
+    document.querySelectorAll("[data-dropdown]").forEach((dropdown) => {
+        const trigger = dropdown.querySelector("[data-trigger]");
+        const menu = dropdown.querySelector("[data-menu]");
+        const label = dropdown.querySelector("[data-label]");
+        const chevron = dropdown.querySelector("[data-chevron]");
+        const hiddenInput = dropdown.querySelector('input[name="breed"]');
+        const options = dropdown.querySelectorAll("[data-value]");
 
-      menu.classList.toggle("invisible", !open);
-      menu.classList.toggle("opacity-0", !open);
-      menu.classList.toggle("opacity-100", open);
-      menu.classList.toggle("visible", open);
-      menu.classList.toggle("scale-95", !open);
-      menu.classList.toggle("scale-100", open);
+        if (!trigger || !menu || !label || !hiddenInput) return;
+
+        let isOpen = false;
+
+        const setOpen = (open) => {
+        isOpen = open;
+        trigger.setAttribute("aria-expanded", String(open));
+        chevron?.classList.toggle("rotate-180", open);
+
+        menu.classList.toggle("invisible", !open);
+        menu.classList.toggle("opacity-0", !open);
+        menu.classList.toggle("opacity-100", open);
+        menu.classList.toggle("visible", open);
+        menu.classList.toggle("scale-95", !open);
+        menu.classList.toggle("scale-100", open);
+        };
+
+        const syncOptionStyles = (selectedOpt) => {
+        options.forEach((item) => {
+            const isSelected = item === selectedOpt;
+
+            item.classList.toggle("bg-orange-600", isSelected);
+            item.classList.toggle("text-white", isSelected);
+
+            item.classList.toggle("text-slate-900", !isSelected);
+            item.classList.toggle("hover:bg-slate-900", !isSelected);
+            item.classList.toggle("hover:text-white", !isSelected);
+
+            const check = item.querySelector("[data-check]");
+            check?.classList.toggle("opacity-100", isSelected);
+            check?.classList.toggle("opacity-0", !isSelected);
+        });
+        };
+
+        const initialSelected =
+        Array.from(options).find((opt) => opt.dataset.value === hiddenInput.value) || options[0];
+        if (initialSelected) {
+        syncOptionStyles(initialSelected);
+        }
+
+        trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(!isOpen);
+        });
+
+        options.forEach((opt) => {
+        opt.addEventListener("click", () => {
+            const val = opt.dataset.value || "all";
+            const text = opt.querySelector("span")?.textContent?.trim() || val;
+
+            hiddenInput.value = val;
+            label.textContent = text;
+
+            hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+            syncOptionStyles(opt);
+
+            setOpen(false);
+        });
+        });
+
+        document.addEventListener("click", (e) => {
+        if (!dropdown.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setOpen(false);
+        });
+    });
+
+    // Filter + Search + Pagination
+    const getFilteredCards = () => {
+        const query = (searchInput?.value || "").trim().toLowerCase();
+        const breed = (breedInput?.value || "all").toLowerCase();
+
+        return cards.filter((card) => {
+        const cardName = card.dataset.name || "";
+        const cardBreed = card.dataset.breed || "";
+
+        const matchName = !query || cardName.includes(query);
+        const matchBreed = breed === "all" || cardBreed === breed;
+
+        return matchName && matchBreed;
+        });
     };
 
-    const syncOptionStyles = (selectedOpt: HTMLButtonElement) => {
-      options.forEach((item) => {
-        const isSelected = item === selectedOpt;
+    const renderPaginationButtons = (totalPages) => {
+        if (!paginationNumbers) return;
+        paginationNumbers.innerHTML = "";
 
-        item.classList.toggle("bg-orange-600", isSelected);
-        item.classList.toggle("text-white", isSelected);
+        for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(i);
+        const isActive = i === currentPage;
 
-        item.classList.toggle("text-slate-900", !isSelected);
-        item.classList.toggle("hover:bg-slate-900", !isSelected);
-        item.classList.toggle("hover:text-white", !isSelected);
+        btn.className = isActive
+            ? "h-10 w-10 cursor-pointer rounded-xl bg-orange-600 text-sm font-semibold text-white transition"
+            : "h-10 w-10 cursor-pointer rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-950";
 
-        const check = item.querySelector("[data-check]");
-        check?.classList.toggle("opacity-100", isSelected);
-        check?.classList.toggle("opacity-0", !isSelected);
-      });
+        btn.addEventListener("click", () => {
+            currentPage = i;
+            updateGallery(false);
+        });
+
+        paginationNumbers.appendChild(btn);
+        }
     };
 
-    const initialSelected =
-      Array.from(options).find((opt) => opt.dataset.value === hiddenInput.value) || options[0];
-    if (initialSelected) {
-      syncOptionStyles(initialSelected);
-    }
+    const updateGallery = (shouldScrollTop = false) => {
+        const filtered = getFilteredCards();
+        const totalItems = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
 
-    trigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      setOpen(!isOpen);
+        if (currentPage > totalPages) {
+        currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * PER_PAGE;
+        const end = start + PER_PAGE;
+        const visibleSet = new Set(filtered.slice(start, end));
+
+        cards.forEach((card) => {
+        card.classList.toggle("hidden", !visibleSet.has(card));
+        });
+
+        emptyState?.classList.toggle("hidden", totalItems > 0);
+        paginationNav?.classList.toggle("hidden", totalItems === 0);
+
+        if (paginationInfo) {
+        const from = totalItems === 0 ? 0 : start + 1;
+        const to = Math.min(end, totalItems);
+        paginationInfo.textContent = `Showing ${from}-${to} of ${totalItems} cats (Page ${currentPage} of ${totalPages})`;
+        }
+
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+        renderPaginationButtons(totalPages);
+
+        if (shouldScrollTop) {
+        document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
+    searchInput?.addEventListener("input", () => {
+        currentPage = 1;
+        updateGallery(false);
     });
 
-    options.forEach((opt) => {
-      opt.addEventListener("click", () => {
-        const val = opt.dataset.value || "all";
-        const text = opt.querySelector("span")?.textContent?.trim() || val;
-
-        hiddenInput.value = val;
-        label.textContent = text;
-
-        hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
-        syncOptionStyles(opt);
-
-        setOpen(false);
-      });
+    breedInput?.addEventListener("change", () => {
+        currentPage = 1;
+        updateGallery(false);
     });
 
-    document.addEventListener("click", (e) => {
-      if (!dropdown.contains(e.target as Node)) setOpen(false);
+    prevBtn?.addEventListener("click", () => {
+        if (currentPage > 1) {
+        currentPage -= 1;
+        updateGallery(true);
+        }
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setOpen(false);
+    nextBtn?.addEventListener("click", () => {
+        const totalPages = Math.max(1, Math.ceil(getFilteredCards().length / PER_PAGE));
+        if (currentPage < totalPages) {
+        currentPage += 1;
+        updateGallery(true);
+        }
     });
-  });
+
+    // Render awal
+    updateGallery(false);
 </script>
