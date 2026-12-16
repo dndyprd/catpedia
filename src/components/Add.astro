@@ -135,3 +135,173 @@
         </form>
     </div>
 </section>
+
+<script>
+  const detectForm = document.getElementById("detect-form") as HTMLFormElement | null;
+  const publishForm = document.getElementById("publish-form") as HTMLFormElement | null;
+
+  const photoInput = document.getElementById("cat-photo") as HTMLInputElement | null;
+  const uploadPlaceholder = document.getElementById("upload-placeholder");
+  const initialPreview = document.getElementById("initial-preview") as HTMLImageElement | null;
+  const clearPhotoBtn = document.getElementById("clear-photo-btn");
+  const detectError = document.getElementById("detect-error");
+
+  const detectBtn = document.getElementById("detect-btn") as HTMLButtonElement | null;
+  const detectIcon = document.getElementById("detect-icon");
+  const detectBtnText = document.getElementById("detect-btn-text");
+
+  const finalPreview = document.getElementById("final-preview") as HTMLImageElement | null;
+  const confidenceBadge = document.getElementById("confidence-badge");
+  const catNameInput = document.getElementById("cat-name") as HTMLInputElement | null;
+  const detectedBreedInput = document.getElementById("detected-breed") as HTMLInputElement | null;
+  const cancelBtn = document.getElementById("cancel-btn");
+
+  let selectedFile: File | null = null;
+  let currentObjectUrl: string | null = null;
+
+  const setError = (msg: string | null) => {
+    if (!detectError) return;
+    if (msg) {
+      detectError.textContent = msg;
+      detectError.classList.toggle("hidden", false);
+    } else {
+      detectError.textContent = "";
+      detectError.classList.toggle("hidden", true);
+    }
+  };
+
+  const setStep = (step: "detect" | "publish") => {
+    const isPublish = step === "publish";
+    detectForm?.classList.toggle("hidden", isPublish);
+    detectForm?.classList.toggle("!hidden", isPublish);
+    publishForm?.classList.toggle("hidden", !isPublish);
+    publishForm?.classList.toggle("!hidden", !isPublish);
+  };
+
+  const resetAll = () => {
+    selectedFile = null;
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+
+    detectForm?.reset();
+    publishForm?.reset();
+
+    if (initialPreview) {
+      initialPreview.src = "";
+      initialPreview.classList.toggle("hidden", true);
+    }
+    if (finalPreview) {
+      finalPreview.src = "";
+    }
+
+    uploadPlaceholder?.classList.toggle("hidden", false);
+    clearPhotoBtn?.classList.toggle("!hidden", true);
+    setError(null);
+    setStep("detect");
+  };
+
+  // Preview image
+  photoInput?.addEventListener("change", () => {
+    setError(null);
+    const file = photoInput.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file (JPG, PNG, or WEBP).");
+      photoInput.value = "";
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Image size must be 4MB or less.");
+      photoInput.value = "";
+      return;
+    }
+
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+    }
+
+    selectedFile = file;
+    currentObjectUrl = URL.createObjectURL(file);
+
+    if (initialPreview) {
+      initialPreview.src = currentObjectUrl;
+      initialPreview.classList.toggle("hidden", false);
+    }
+    uploadPlaceholder?.classList.toggle("hidden", true);
+    clearPhotoBtn?.classList.toggle("!hidden", false);
+  });
+
+  clearPhotoBtn?.addEventListener("click", () => {
+    resetAll();
+    photoInput?.click();
+  });
+
+  detectForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!selectedFile) {
+      setError("Please upload a cat image first.");
+      return;
+    }
+
+    if (detectBtn) detectBtn.disabled = true;
+    if (detectBtnText) detectBtnText.textContent = "Detecting...";
+    detectIcon?.classList.toggle("bx-scan", false);
+    detectIcon?.classList.toggle("bx-loader-alt", true);
+    detectIcon?.classList.toggle("bx-spin", true);
+
+    try {
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      const res = await fetch("/api/detect", {
+        method: "POST",
+        body: formData,
+      });
+
+      const text = await res.text();
+      let data: { breed?: string; confidence?: number; error?: string } = {};
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error("Endpoint /api/detect belum mengembalikan JSON yang valid.");
+      }
+
+      if (!res.ok || !data.breed) {
+        throw new Error(data.error || "Failed to detect cat breed.");
+      }
+
+      if (finalPreview && currentObjectUrl) {
+        finalPreview.src = currentObjectUrl;
+      }
+      if (detectedBreedInput) {
+        detectedBreedInput.value = data.breed;
+      }
+      if (confidenceBadge && typeof data.confidence === "number") {
+        confidenceBadge.textContent = `${Math.round(data.confidence * 100)}% Match`;
+      }
+
+      setStep("publish");
+      catNameInput?.focus();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      setError(message);
+    } finally {
+      if (detectBtn) detectBtn.disabled = false;
+      if (detectBtnText) detectBtnText.textContent = "Breed Detection";
+      detectIcon?.classList.toggle("bx-loader-alt", false);
+      detectIcon?.classList.toggle("bx-spin", false);
+      detectIcon?.classList.toggle("bx-scan", true);
+    }
+  });
+
+  // Cancel Function
+  cancelBtn?.addEventListener("click", () => {
+    resetAll();
+  });
+</script>
