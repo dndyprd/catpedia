@@ -3,3 +3,22 @@
 body {
 	font-family: "Funnel Display", sans-serif;
 }
+
+.breed-menu {
+	scrollbar-color: #ea580c transparent;
+	scrollbar-width: thin;
+}
+
+.breed-menu::-webkit-scrollbar {
+	width: 1px;
+}
+
+.breed-menu::-webkit-scrollbar-button {
+	width: 0px;
+	height: 0px;
+}
+
+.breed-menu::-webkit-scrollbar-thumb {
+	border-radius: 9999px;
+	background-color: #ea580c;
+}

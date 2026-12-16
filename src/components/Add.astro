@@ -1,16 +1,16 @@
 <section id="add"
-    class="flex justify-center items-center py-8">
-    <div class="max-w-6xl w-full bg-white border border-slate-200 shadow-sm rounded-3xl px-8 py-6">
+    class="flex justify-center items-center mt-14 py-8 scroll-mt-24">
+    <div class="max-w-sm md:max-w-4xl lg:max-w-6xl w-full bg-white border border-slate-200 shadow-sm rounded-3xl px-8 py-6">
         <div class="mb-6">
             <h3 class="text-3xl font-bold text-slate-900">
                 Add Your <span class="text-orange-600">Cat</span>
             </h3>
-            <p>Upload a photo of your cat to detect its breed automatically, then publish it to the gallery.</p>
+            <p class="mt-1 text-slate-600 text-sm md:text-base">Upload a photo of your cat to detect its breed automatically, then publish it to the gallery.</p>
         </div>
 
         <!-- Input Photo & Detect the Breed -->
         <form action="" id="detect-form"
-            class="grid grid-cols-2 gap-6 items-center">
+            class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             <label for="cat-photo" id="dropzone"
                 class="group relative flex flex-col items-center justify-center aspect-[4/2] w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-orange-600 hover:bg-orange-50/40">
                 <input type="file" id="cat-photo" name="image"
