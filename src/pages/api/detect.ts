@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!apiKey || !model) {
       return Response.json(
-        { error: "Roboflow configuration is missing in .env." },
+        { error: "Roboflow configuration is missing." },
         { status: 500 }
       );
     }
@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!rfRes.ok) {
       return Response.json(
-        { error: result?.message || "Failed to process image with Roboflow." },
+        { error: result?.message || "Failed to process image." },
         { status: rfRes.status }
       );
     }

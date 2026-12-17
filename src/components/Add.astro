@@ -113,6 +113,8 @@
                     Automatically identified by CatPedia AI.
                 </p>
                 </div>
+                <p id="publish-error" role="alert" class="hidden text-sm font-medium text-red-600"></p>
+                <p id="publish-success" role="status" class="hidden text-sm font-medium text-green-700"></p>
                 <div class="pt-2 flex flex-wrap items-center gap-3">
                 <button
                     type="submit"
@@ -120,7 +122,7 @@
                     class="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-orange-600 bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 hover:border-orange-700 active:scale-95"
                 >
                     <i class="bx bx-upload text-lg"></i>
-                    <span>Publish to Gallery</span>
+                    <span id="publish-btn-text">Publish to Gallery</span>
                 </button>
 
                 <button
@@ -154,10 +156,15 @@
   const confidenceBadge = document.getElementById("confidence-badge");
   const catNameInput = document.getElementById("cat-name") as HTMLInputElement | null;
   const detectedBreedInput = document.getElementById("detected-breed") as HTMLInputElement | null;
+  const publishBtn = document.getElementById("publish-btn") as HTMLButtonElement | null;
+  const publishBtnText = document.getElementById("publish-btn-text");
+  const publishError = document.getElementById("publish-error");
+  const publishSuccess = document.getElementById("publish-success");
   const cancelBtn = document.getElementById("cancel-btn");
 
   let selectedFile: File | null = null;
   let currentObjectUrl: string | null = null;
+  let detectedConfidence: number | null = null;
 
   const setError = (msg: string | null) => {
     if (!detectError) return;
@@ -180,6 +187,7 @@
 
   const resetAll = () => {
     selectedFile = null;
+    detectedConfidence = null;
     if (currentObjectUrl) {
       URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = null;
@@ -199,6 +207,19 @@
     uploadPlaceholder?.classList.toggle("hidden", false);
     clearPhotoBtn?.classList.toggle("!hidden", true);
     setError(null);
+    if (publishError) {
+      publishError.textContent = "";
+      publishError.classList.add("hidden");
+    }
+    if (publishSuccess) {
+      publishSuccess.textContent = "";
+      publishSuccess.classList.add("hidden");
+    }
+    if (publishBtn) {
+      publishBtn.disabled = false;
+      publishBtn.classList.remove("hidden");
+    }
+    if (publishBtnText) publishBtnText.textContent = "Publish to Gallery";
     setStep("detect");
   };
 
@@ -282,6 +303,7 @@
       if (detectedBreedInput) {
         detectedBreedInput.value = data.breed;
       }
+      detectedConfidence = typeof data.confidence === "number" ? data.confidence : null;
       if (confidenceBadge && typeof data.confidence === "number") {
         confidenceBadge.textContent = `${Math.round(data.confidence * 100)}% Match`;
       }
@@ -297,6 +319,73 @@
       detectIcon?.classList.toggle("bx-loader-alt", false);
       detectIcon?.classList.toggle("bx-spin", false);
       detectIcon?.classList.toggle("bx-scan", true);
+    }
+  });
+
+  publishForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    if (publishError) {
+      publishError.textContent = "";
+      publishError.classList.add("hidden");
+    }
+    if (publishSuccess) {
+      publishSuccess.textContent = "";
+      publishSuccess.classList.add("hidden");
+    }
+
+    const catName = catNameInput?.value.trim() || "";
+    const detectedBreed = detectedBreedInput?.value.trim() || "";
+    if (!selectedFile || !catName || !detectedBreed || detectedConfidence === null) {
+      if (publishError) {
+        publishError.textContent = "Upload a photo, enter a cat name, and run breed detection first.";
+        publishError.classList.remove("hidden");
+      }
+      return;
+    }
+
+    const publishFormData = new FormData();
+    publishFormData.append("image", selectedFile);
+    publishFormData.append("name", catName);
+    publishFormData.append("breed", detectedBreed);
+    publishFormData.append("confidence", String(Math.round(detectedConfidence * 1000) / 10));
+
+    if (publishBtn) publishBtn.disabled = true;
+    if (publishBtnText) publishBtnText.textContent = "Publishing...";
+
+    try {
+      const res = await fetch("/api/publish", {
+        method: "POST",
+        body: publishFormData,
+      });
+
+      const responseText = await res.text();
+      let result: { error?: string; message?: string } = {};
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error("Publish endpoint returned an invalid response.");
+      }
+
+      if (!res.ok) {
+        throw new Error(result.error || "Failed to submit cat.");
+      }
+
+      if (publishSuccess) {
+        publishSuccess.textContent =
+          result.message || "Submitted! Waiting for admin approval before appearing in the gallery.";
+        publishSuccess.classList.remove("hidden");
+      }
+      publishBtn?.classList.add("hidden");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      if (publishError) {
+        publishError.textContent = message;
+        publishError.classList.remove("hidden");
+      }
+    } finally {
+      if (publishBtn) publishBtn.disabled = false;
+      if (publishBtnText) publishBtnText.textContent = "Publish to Gallery";
     }
   });
 
