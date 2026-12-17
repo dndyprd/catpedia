@@ -253,14 +253,14 @@
 
         btn.addEventListener("click", () => {
             currentPage = i;
-            updateGallery(false);
+            updateGallery(true);
         });
 
         paginationNumbers.appendChild(btn);
         }
     };
 
-    const updateGallery = (shouldScrollTop = false) => {
+    const updateGallery = (shouldScrollToPagination = false) => {
         const filtered = getFilteredCards();
         const totalItems = filtered.length;
         const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
@@ -291,8 +291,8 @@
 
         renderPaginationButtons(totalPages);
 
-        if (shouldScrollTop) {
-        document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (shouldScrollToPagination) {
+        paginationNumbers?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
     };
 
