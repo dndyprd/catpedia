@@ -377,6 +377,8 @@
         publishSuccess.classList.remove("hidden");
       }
       publishBtn?.classList.add("hidden");
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      resetAll();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
       if (publishError) {
