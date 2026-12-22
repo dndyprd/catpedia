@@ -1,5 +1,7 @@
+import { getSupabaseServer } from "./supabaseServer";
+
 export interface CatItem {
-  id: number;
+  id: string;
   name: string;
   confidence: number;
   breed: string;
@@ -7,164 +9,67 @@ export interface CatItem {
   is_publish: boolean;
 }
 
-const rawCats: CatItem[] = [
-  {
-    id: 1,
-    name: "Pussy",
-    confidence: 78,
-    breed: "Anggora",
-    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg",
-    is_publish: true,
-  },
-  {
-    id: 2,
-    name: "Missy",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: true,
-  },
-  {
-    id: 3,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 4,
-    name: "Pussy",
-    confidence: 78,
-    breed: "Anggora",
-    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg",
-    is_publish: true,
-  },
-  {
-    id: 5,
-    name: "Missy",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: true,
-  },
-  {
-    id: 6,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 7,
-    name: "Pussy",
-    confidence: 78,
-    breed: "Anggora",
-    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg",
-    is_publish: true,
-  },
-  {
-    id: 8,
-    name: "Missy",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: true,
-  },
-  {
-    id: 9,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 10,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 11,
-    name: "Pussy",
-    confidence: 78,
-    breed: "Anggora",
-    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg",
-    is_publish: true,
-  },
-  {
-    id: 12,
-    name: "Missy",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: true,
-  },
-  {
-    id: 13,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: false,
-  },
-  {
-    id: 14,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 15,
-    name: "Pussy",
-    confidence: 78,
-    breed: "Anggora",
-    image: "https://images.alodokter.com/dk0z4ums3/image/upload/v1780876734/attached_image/kucing-maine-coon-kenali-ciri-risiko-penyakit-dan-cara-merawatnya.jpg",
-    is_publish: true,
-  },
-  {
-    id: 16,
-    name: "Missy Anjay",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: false,
-  },
-  {
-    id: 17,
-    name: "Pupus",
-    confidence: 98,
-    breed: "Siberian",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQtR_jTKptETecUo_XUnNv5qX4dEE408DXWCZra7Tf6mC0PLrQDmuQhFU&s=10",
-    is_publish: true,
-  },
-  {
-    id: 18,
-    name: "Missy",
-    confidence: 89,
-    breed: "Persia",
-    image: "https://ichef.bbci.co.uk/ace/ws/640/amz/worldservice/live/assets/images/2016/04/07/160407154231_kucing_624x700_afp.jpg.webp",
-    is_publish: false,
-  },
-];
+function mapCatRow(row: {
+  id: unknown;
+  name: unknown;
+  confidence: unknown;
+  breed: unknown;
+  image_url: unknown;
+  is_publish: unknown;
+}): CatItem {
+  return {
+    id: String(row.id ?? ""),
+    name: String(row.name ?? ""),
+    confidence: Number(row.confidence ?? 0),
+    breed: String(row.breed ?? ""),
+    image: String(row.image_url ?? ""),
+    is_publish: Boolean(row.is_publish),
+  };
+}
 
 // Get all data (Admin page)
-export const allCats: CatItem[] = rawCats;
+export async function getAllCats(): Promise<CatItem[]> {
+  const supabase = getSupabaseServer();
+  const { data, error } = await supabase
+    .from("catpedia_cats")
+    .select("id, name, confidence, breed, image_url, is_publish")
+    .order("created_at", { ascending: false });
 
-// Get published data
-export const cats: CatItem[] = rawCats.filter((cat) => cat.is_publish);
+  if (error) {
+    throw new Error(`Failed to fetch cats: ${error.message}`);
+  }
+
+  return (data ?? []).map(mapCatRow);
+}
+
+// Get published data (Gallery / Home)
+export async function getPublishedCats(): Promise<CatItem[]> {
+  const supabase = getSupabaseServer();
+  const { data, error } = await supabase
+    .from("catpedia_cats")
+    .select("id, name, confidence, breed, image_url, is_publish")
+    .eq("is_publish", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to fetch published cats: ${error.message}`);
+  }
+
+  return (data ?? []).map(mapCatRow);
+}
+
+export function extractBreeds(cats: CatItem[]): string[] {
+  return Array.from(
+    new Set(
+      cats
+        .map((cat) => cat.breed.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+}
 
 // Get Unique Breed From Input
-export const breeds: string[] = Array.from(
-  new Set(
-    cats
-      .map((cat) => cat.breed.trim().toLowerCase())
-      .filter(Boolean)
-  )
-).sort((a, b) => a.localeCompare(b));
+export async function getBreeds(): Promise<string[]> {
+  const cats = await getPublishedCats();
+  return extractBreeds(cats);
+}

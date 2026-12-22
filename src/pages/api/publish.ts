@@ -116,8 +116,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return Response.json({ error: "Image file is required." }, { status: 400 });
     }
 
-    if (file.size > 4 * 1024 * 1024) {
-      return Response.json({ error: "Image size must be 4MB or less." }, { status: 413 });
+    if (file.size > 3 * 1024 * 1024) {
+      return Response.json({ error: "Image size must be 3MB or less." }, { status: 413 });
     }
 
     const extension = IMAGE_TYPES.get(file.type);

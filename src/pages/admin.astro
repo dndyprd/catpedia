@@ -1,13 +1,65 @@
 ---
 import Navbar from "../layouts/Navbar.astro";
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 import CatTable from "../components/CatTable.astro";
+import { requireAdminSession } from "../lib/adminAuth";
+
+const session = await requireAdminSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect("/auth?redirect=/admin");
+}
 ---
 
 <Layout>
-	<Navbar />
-    <div class="mt-16 max-w-7xl w-full mx-auto">
-        <h3 class="text-4xl font-bold text-center mb-4">Admin <span class="text-orange-600">Cat</span>Pedia Dashboard </h3>
-        <CatTable />
+  <Navbar />
+  <main class="mt-20 max-w-7xl w-full mx-auto px-4 pb-16">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h3 class="text-3xl md:text-4xl font-bold text-slate-950">
+          Admin <span class="text-orange-600">Cat</span>Pedia Dashboard
+        </h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Signed in as <span class="font-medium text-slate-700">{session.fullName || session.email}</span>
+        </p>
+      </div>
+
+      <form id="admin-logout-form" method="POST" action="/api/auth/logout">
+        <button
+          type="submit"
+          id="admin-logout-btn"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <i class="bx bx-log-out text-lg leading-none"></i>
+          <span>Logout</span>
+        </button>
+      </form>
     </div>
+
+    <CatTable />
+  </main>
 </Layout>
+
+<script>
+  const logoutForm = document.getElementById("admin-logout-form") as HTMLFormElement | null;
+  const logoutBtn = document.getElementById("admin-logout-btn") as HTMLButtonElement | null;
+
+  logoutForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (logoutBtn) logoutBtn.disabled = true;
+
+    try {
+      const res = await fetch(logoutForm.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (res.ok) {
+        window.location.href = "/auth";
+        return;
+      }
+    } catch {
+      // Fallback to native submit if fetch fails
+    }
+
+    logoutForm.submit();
+  });
+</script>

@@ -1,12 +1,20 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import logo from '../assets/logoCatpedia.svg';
+import { requireAdminSession, sanitizeRedirectPath } from "../lib/adminAuth";
 
 interface Props {
   redirectTo?: string;
 }
 
-const { redirectTo = "/admin" } = Astro.props;
+const { redirectTo: propRedirectTo } = Astro.props;
+const queryRedirect = Astro.url.searchParams.get("redirect");
+const redirectTo = sanitizeRedirectPath(propRedirectTo ?? queryRedirect, "/admin");
+
+const existingSession = await requireAdminSession(Astro.cookies);
+if (existingSession) {
+  return Astro.redirect(redirectTo);
+}
 ---
 
 <Layout>
@@ -86,7 +94,7 @@ const { redirectTo = "/admin" } = Astro.props;
           id="login-submit-btn"
           class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <i id="login-spinner" class="bx bx-loader-alt hidden animate-spin text-lg leading-none"></i>
+          <i id="login-spinner" hidden class="bx bx-loader-alt !hidden animate-spin text-lg leading-none"></i>
           <span id="login-btn-text">Sign In</span>
         </button>
       </form>
@@ -128,9 +136,16 @@ const { redirectTo = "/admin" } = Astro.props;
 
   const setLoading = (loading: boolean) => {
     if (submitBtn) submitBtn.disabled = loading;
-    spinner?.classList.toggle("hidden", !loading);
+    if (spinner) {
+      spinner.hidden = !loading;
+      spinner.classList.toggle("!hidden", !loading);
+      spinner.classList.toggle("hidden", !loading);
+    }
     if (btnText) btnText.textContent = loading ? "Signing in..." : "Sign In";
   };
+
+  setLoading(false);
+  window.addEventListener("pageshow", () => setLoading(false));
 
   toggleBtn?.addEventListener("click", () => {
     if (!passwordInput || !toggleIcon) return;

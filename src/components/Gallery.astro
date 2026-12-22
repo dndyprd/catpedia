@@ -1,5 +1,8 @@
 ---
-    import { cats, breeds } from '../lib/cats'
+import { getPublishedCats, extractBreeds } from '../lib/cats';
+
+const cats = await getPublishedCats();
+const breeds = extractBreeds(cats);
 ---
 
 <section id="gallery" class="flex items-center justify-center px-6 scroll-mt-24">

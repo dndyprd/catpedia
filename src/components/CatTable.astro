@@ -1,8 +1,15 @@
 ---
-import { allCats } from "../lib/cats";
+import { getAllCats } from "../lib/cats";
+
+const allCats = await getAllCats();
 ---
 
 <div class="space-y-4">
+  <div
+    id="admin-action-alert"
+    role="alert"
+    class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+  ></div>
   <!-- Filter Status -->
   <div class="flex flex-wrap items-center justify-center gap-3">
     <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Filter cat status">
@@ -93,7 +100,7 @@ import { allCats } from "../lib/cats";
             <td class="px-4 py-3 text-right">
               <form
                 method="POST"
-                action="/api/admin/cats/toggle-publish"
+                action="/api/admin/toggle-publish"
                 data-toggle-form
                 data-cat-id={cat.id}
                 class="inline"
@@ -179,6 +186,7 @@ import { allCats } from "../lib/cats";
   const PER_PAGE = 10;
 
   const tbody = document.getElementById("admin-cat-tbody");
+  const actionAlert = document.getElementById("admin-action-alert");
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-btn]"));
   const emptyEl = document.getElementById("admin-empty");
   const paginationNav = document.getElementById("admin-pagination");
@@ -338,17 +346,64 @@ import { allCats } from "../lib/cats";
     });
   });
 
+  const showActionError = (message: string) => {
+    if (!actionAlert) return;
+    actionAlert.textContent = message;
+    actionAlert.classList.remove("hidden");
+  };
+
+  const hideActionError = () => {
+    actionAlert?.classList.add("hidden");
+  };
+
   document.querySelectorAll<HTMLFormElement>("[data-toggle-form]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      hideActionError();
 
       const row = form.closest<HTMLTableRowElement>("[data-cat-row]");
       const hiddenInput = form.querySelector<HTMLInputElement>("[data-publish-input]");
-      if (!row || !hiddenInput) return;
+      const actionBtn = form.querySelector<HTMLButtonElement>("[data-action-btn]");
+      const catId = (form.dataset.catId ?? "").trim();
+      if (!row || !hiddenInput || !catId) return;
 
       const targetPublish = hiddenInput.value === "true";
-      applyRowPublishState(row, targetPublish, !targetPublish);
-      updateTable();
+      if (actionBtn) {
+        actionBtn.disabled = true;
+        actionBtn.classList.add("opacity-50", "pointer-events-none");
+      }
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: catId,
+            is_publish: targetPublish,
+          }),
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = "/auth?redirect=/admin";
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showActionError(data?.error || "Failed to update publish status.");
+          return;
+        }
+
+        applyRowPublishState(row, Boolean(data?.is_publish ?? targetPublish), false);
+        updateTable();
+      } catch {
+        showActionError("Network error while updating publish status.");
+      } finally {
+        if (actionBtn) {
+          actionBtn.disabled = false;
+          actionBtn.classList.remove("opacity-50", "pointer-events-none");
+        }
+      }
     });
   });
 

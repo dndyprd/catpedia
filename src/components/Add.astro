@@ -20,7 +20,7 @@
                         <i class="bx bx-cloud-upload text-4xl"></i>
                     </div>
                     <p class="text-sm font-semibold">Click to upload or drag & drop</p>
-                    <p class="mt-1 text-xs">JPG, PNG or WEBP (Max. 4MB)</p>
+                    <p class="mt-1 text-xs">JPG, PNG or WEBP (Max. 3MB)</p>
                 </div>
 
                 <!-- Preview before detection -->
@@ -235,8 +235,8 @@
       return;
     }
 
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Image size must be 4MB or less.");
+    if (file.size > 3 * 1024 * 1024) {
+      setError("Image size must be 3MB or less.");
       photoInput.value = "";
       return;
     }
