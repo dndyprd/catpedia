@@ -1,12 +1,17 @@
+---
+import catLeft from "../assets/images/cat_left.png";
+import catRight from "../assets/images/cat_right.png";
+---
+
 <section id="home" class="relative scroll-mt-48">
 	<div class="mt-20 mx-auto md:max-w-7xl relative">
 		<!-- Image -->
 		<div class="pointer-events-none w-32 md:w-60 lg:w-80 absolute -left-2 md:left-2 -top-18 md:-top-8 lg:-top-4">
-			<img src="/src/assets/images/cat-left.png" alt="CatPedia Hero" 
+			<img src={catLeft.src} alt="CatPedia Hero" 
 				class="w-full h-auto object-contain">
 		</div>
 		<div class="pointer-events-none w-32 md:w-60 lg:w-80 absolute -right-2 md:right-2 top-86 md:top-10 lg:top-12">
-			<img src="/src/assets/images/cat-right.png" alt="CatPedia Hero" 
+			<img src={catRight.src} alt="CatPedia Hero" 
 				class="w-full h-auto object-contain">
 		</div>
 

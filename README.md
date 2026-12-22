@@ -1,10 +1,8 @@
 # CatPedia
 
-A cat gallery and moderation web app built with **Astro**, **Supabase**, and **Roboflow**, featuring a two-stage detection pipeline (*Cat Gate* + breed classification), per-device daily submission limits, and an admin dashboard protected by database-backed authentication (`users` table).
-
-## Preview
+A cat gallery and moderation web app built with **Astro**, **Supabase**, and **Roboflow**, featuring a two-stage detection pipeline (*Cat Gate* + breed classification), per-device daily submission limits, and an admin dashboard protected by database-backed authentication.
 ![Preview Page](./preview.png)
-**Live Demo:** [catpedia-detect.vercel.app](https://catpedia-detect.vercel.app)
+**Live Demo:** [CatPedia Demo](https://catpedia-detect.vercel.app)
 
 ## Key Features
 
